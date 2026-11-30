@@ -83,7 +83,7 @@ export default async function Perfil() {
               <Icone nome="coroa" className="h-7 w-7 text-laranja" />
             </div>
             {plano?.descricao && <p className="mt-2 text-sm text-gray-700">{plano.descricao}</p>}
-            <p className="titulo mt-4 text-2xl font-bold text-tinta">{plano ? precoPlano(plano) : "—"}</p>
+            {plano && precoPlano(plano) && <p className="titulo mt-4 text-2xl font-bold text-tinta">{precoPlano(plano)}</p>}
 
             <dl className="mt-4 space-y-2 text-sm">
               <div className="flex justify-between gap-3">
