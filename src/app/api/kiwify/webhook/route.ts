@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { hoje, somarDias } from "@/lib/datas";
-import { assinaturaValida, planoDoProduto, soData } from "@/lib/kiwify";
+import { assinaturaValida, planoDoAviso, soData } from "@/lib/kiwify";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 const PAGO = ["order_approved", "subscription_renewed"];
@@ -29,7 +29,7 @@ export async function POST(request: NextRequest) {
   const email = String(dados.Customer?.email ?? "").trim().toLowerCase();
   const pedidoId = dados.order_id ? String(dados.order_id) : null;
   const assinaturaId = String(dados.subscription_id ?? dados.Subscription?.id ?? "") || null;
-  const plano = planoDoProduto(dados.Product?.product_id, dados.Product?.product_name ?? dados.Subscription?.plan?.name);
+  const plano = planoDoAviso(dados);
   const proxima = soData(dados.Subscription?.next_payment);
 
   const supabase = createAdminClient();
@@ -100,6 +100,7 @@ export async function POST(request: NextRequest) {
       .eq("assistente_id", assistenteId);
   }
 
-  await registrar(mudanca ? `assinatura: ${String(mudanca.status)}` : "só registrado", assistenteId);
+  const aviso = PAGO.includes(evento) && !plano ? " (plano não reconhecido: confira o nome ou o link do plano na Kiwify)" : "";
+  await registrar((mudanca ? `assinatura: ${String(mudanca.status)}` : "só registrado") + aviso, assistenteId);
   return NextResponse.json({ ok: true });
 }

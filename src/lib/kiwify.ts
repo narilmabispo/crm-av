@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { createHmac, timingSafeEqual } from "node:crypto";
 
 // Links de checkout da Kiwify de cada plano (configurados na Vercel).
@@ -6,8 +7,8 @@ const CHECKOUT: Record<string, string | undefined> = {
   plano_5: process.env.KIWIFY_CHECKOUT_PLANO_5,
 };
 
-// Código do produto de cada plano na Kiwify (opcional: sem ele, o plano é reconhecido pelo nome do produto).
-const PRODUTO: Record<string, string | undefined> = {
+// Códigos extras de cada plano na Kiwify (opcional): código do produto ou do plano da assinatura.
+const CODIGOS: Record<string, string | undefined> = {
   plano_3: process.env.KIWIFY_PRODUTO_PLANO_3,
   plano_5: process.env.KIWIFY_PRODUTO_PLANO_5,
 };
@@ -26,14 +27,45 @@ export function linkCheckout(planoId: string, email: string, nome?: string) {
   }
 }
 
-// Descobre o plano a partir do produto comprado na Kiwify.
-export function planoDoProduto(produtoId?: string | null, produtoNome?: string | null): string | null {
-  for (const [plano, id] of Object.entries(PRODUTO)) {
-    if (id?.trim() && produtoId && id.trim() === produtoId) return plano;
+// Último pedaço do link de checkout: https://pay.kiwify.com.br/agTHkl1 -> "agTHkl1".
+function codigoDoLink(link?: string | null) {
+  const texto = (link ?? "").trim();
+  if (!texto) return "";
+  try {
+    return new URL(texto).pathname.split("/").filter(Boolean).pop() ?? "";
+  } catch {
+    return texto.split("/").filter(Boolean).pop() ?? "";
   }
-  const nome = (produtoNome ?? "").toLowerCase();
-  if (/\b5\s*clientes\b/.test(nome)) return "plano_5";
-  if (/\b3\s*clientes\b/.test(nome)) return "plano_3";
+}
+
+// Descobre o plano a partir do aviso da Kiwify. Funciona com um produto por plano ou com um produto
+// só que tem vários planos/ofertas (cada um com o seu link de checkout).
+// 1) código do link de checkout; 2) códigos configurados; 3) "3 clientes"/"5 clientes" no nome do plano ou do produto.
+export function planoDoAviso(dados: Record<string, any>): string | null {
+  const assinatura = dados.Subscription ?? {};
+  const codigosRecebidos = [
+    codigoDoLink(dados.checkout_link),
+    codigoDoLink(dados.checkout_url),
+    assinatura.plan?.id,
+    assinatura.plan?.checkout_link,
+    dados.Product?.product_id,
+    dados.product_id,
+    dados.offer_id,
+  ]
+    .filter(Boolean)
+    .map((c) => String(c).trim());
+
+  for (const plano of Object.keys(CHECKOUT)) {
+    const meus = [codigoDoLink(CHECKOUT[plano]), CODIGOS[plano]?.trim()].filter(Boolean) as string[];
+    if (meus.some((c) => codigosRecebidos.includes(c))) return plano;
+  }
+
+  const nomes = [assinatura.plan?.name, dados.offer_name, dados.Product?.product_offer_name, dados.Product?.product_name];
+  for (const nome of nomes) {
+    const texto = String(nome ?? "").toLowerCase();
+    if (/\b5\s*clientes\b/.test(texto)) return "plano_5";
+    if (/\b3\s*clientes\b/.test(texto)) return "plano_3";
+  }
   return null;
 }
 
