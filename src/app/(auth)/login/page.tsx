@@ -43,7 +43,7 @@ export default async function Login({ searchParams }: Props) {
         <span className="h-px flex-1 bg-gray-200" />
       </div>
       <Link href="/cadastro" className="botao-laranja w-full py-3 text-base">
-        Criar minha conta gratuita
+        Criar minha conta
       </Link>
     </>
   );

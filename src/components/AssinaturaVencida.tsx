@@ -15,11 +15,23 @@ export async function AssinaturaVencida({ email, nome, planoAtual, status }: Pro
         <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-creme text-laranja">
           <Icone nome="coroa" className="h-7 w-7" />
         </span>
-        <h1 className="mt-4 text-2xl font-bold text-tinta">Sua assinatura não está ativa</h1>
-        <p className="mt-2 mb-6 text-gray-600">
-          Para continuar usando o ZapDesk, escolha um plano e faça o pagamento. Seus clientes e conversas continuam
-          guardados e voltam assim que o pagamento for confirmado (normalmente em poucos minutos).
-        </p>
+        {status === "pendente" ? (
+          <>
+            <h1 className="mt-4 text-2xl font-bold text-tinta">Falta só a assinatura</h1>
+            <p className="mt-2 mb-6 text-gray-600">
+              Sua conta está criada. Para começar a usar o ZapDesk, faça o pagamento do seu plano. O acesso é liberado
+              assim que a Kiwify confirmar (normalmente em poucos minutos).
+            </p>
+          </>
+        ) : (
+          <>
+            <h1 className="mt-4 text-2xl font-bold text-tinta">Sua assinatura não está ativa</h1>
+            <p className="mt-2 mb-6 text-gray-600">
+              Para continuar usando o ZapDesk, escolha um plano e faça o pagamento. Seus clientes e conversas continuam
+              guardados e voltam assim que o pagamento for confirmado (normalmente em poucos minutos).
+            </p>
+          </>
+        )}
         <EscolherPlano planos={(planos ?? []) as PlanoVenda[]} planoAtual={planoAtual} status={status} email={email} nome={nome} />
       </div>
     </div>

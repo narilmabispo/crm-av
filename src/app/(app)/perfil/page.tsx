@@ -6,6 +6,7 @@ import { iniciais } from "@/lib/whatsapps";
 import { FormPerfil, type DadosPerfil } from "./FormPerfil";
 
 const STATUS: Record<string, { nome: string; cor: string }> = {
+  pendente: { nome: "Aguardando pagamento", cor: "bg-amber-100 text-amber-800" },
   teste: { nome: "Período de teste", cor: "bg-sky-100 text-sky-800" },
   ativa: { nome: "Ativa", cor: "bg-emerald-100 text-emerald-800" },
   atrasada: { nome: "Pagamento atrasado", cor: "bg-red-100 text-red-800" },

@@ -1,10 +1,13 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { createHmac, timingSafeEqual } from "node:crypto";
+import { VENDAS } from "@/lib/vendas";
 
-// Links de checkout da Kiwify de cada plano (configurados na Vercel).
+const checkoutPadrao = (id: string) => VENDAS.planos.find((p) => p.id === id)?.checkout;
+
+// Links de checkout da Kiwify de cada plano (configurados na Vercel; sem eles, usa os da página de vendas).
 const CHECKOUT: Record<string, string | undefined> = {
-  plano_3: process.env.KIWIFY_CHECKOUT_PLANO_3,
-  plano_5: process.env.KIWIFY_CHECKOUT_PLANO_5,
+  plano_3: process.env.KIWIFY_CHECKOUT_PLANO_3?.trim() || checkoutPadrao("plano_3"),
+  plano_5: process.env.KIWIFY_CHECKOUT_PLANO_5?.trim() || checkoutPadrao("plano_5"),
 };
 
 // Códigos extras de cada plano na Kiwify (opcional): código do produto ou do plano da assinatura.
