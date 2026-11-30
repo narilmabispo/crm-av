@@ -45,32 +45,32 @@ export function AcoesConversa({ clienteId, conversaId, nomeContato, etiquetas, m
         ))}
 
       <details className="relative">
-        <summary className="cursor-pointer rounded-lg border border-gray-200 px-2.5 py-1 text-xs font-medium text-gray-600 hover:bg-lavanda">
+        <summary className="cursor-pointer rounded-full border border-wa-borda px-3 py-1 text-xs font-medium text-wa-suave hover:bg-wa-hover hover:text-wa-texto">
           Etiquetas
         </summary>
-        <div className="absolute right-0 z-20 mt-2 w-56 rounded-2xl border border-gray-100 bg-white p-2 shadow-lg">
+        <div className="absolute right-0 z-20 mt-2 w-56 rounded-xl bg-wa-painel p-2 text-wa-texto shadow-2xl ring-1 ring-white/5">
           {etiquetas.length === 0 ? (
-            <p className="p-2 text-sm text-gray-600">
+            <p className="p-2 text-sm text-wa-suave">
               Você ainda não tem etiquetas.{" "}
-              <Link href="/etiquetas" className="font-medium text-marca-escura hover:underline">
+              <Link href="/etiquetas" className="font-medium text-wa-verde hover:underline">
                 Criar etiquetas
               </Link>
             </p>
           ) : (
             <>
               {etiquetas.map((e) => (
-                <label key={e.id} className="flex cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 text-sm hover:bg-lavanda">
+                <label key={e.id} className="flex cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 text-sm hover:bg-wa-hover">
                   <input
                     type="checkbox"
                     checked={atuais.includes(e.id)}
                     onChange={() => alternar(e.id)}
-                    className="h-4 w-4 accent-marca"
+                    className="h-4 w-4 accent-wa-verde"
                   />
                   <span className={`h-2.5 w-2.5 rounded-full ${corDaEtiqueta(e.cor).bolinha}`} />
                   {e.nome}
                 </label>
               ))}
-              <Link href="/etiquetas" className="mt-1 block border-t border-gray-100 px-2 pt-2 text-xs text-marca-escura hover:underline">
+              <Link href="/etiquetas" className="mt-1 block border-t border-wa-borda px-2 pt-2 text-xs text-wa-verde hover:underline">
                 Gerenciar etiquetas
               </Link>
             </>
@@ -79,11 +79,11 @@ export function AcoesConversa({ clienteId, conversaId, nomeContato, etiquetas, m
       </details>
 
       <details ref={lembrete} className="relative">
-        <summary className="cursor-pointer rounded-lg border border-gray-200 px-2.5 py-1 text-xs font-medium text-gray-600 hover:bg-lavanda">
+        <summary className="cursor-pointer rounded-full border border-wa-borda px-3 py-1 text-xs font-medium text-wa-suave hover:bg-wa-hover hover:text-wa-texto">
           Lembrete
         </summary>
-        <div className="absolute right-0 z-20 mt-2 w-72 rounded-2xl border border-gray-100 bg-white p-4 shadow-lg">
-          <p className="mb-3 text-sm font-medium text-tinta">Lembrete de retorno</p>
+        <div className="absolute right-0 z-20 mt-2 w-72 rounded-xl bg-wa-painel p-4 text-wa-texto shadow-2xl ring-1 ring-white/5">
+          <p className="mb-3 text-sm font-medium text-wa-texto">Lembrete de retorno</p>
           <FormTarefa
             clientes={[]}
             hoje={hoje}

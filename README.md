@@ -13,7 +13,7 @@ CRM para assistentes virtuais que atendem os clientes pelo WhatsApp. Feito com N
 ## Como colocar no ar
 
 1. Crie um projeto gratuito em [supabase.com](https://supabase.com).
-2. No Supabase, abra **SQL Editor** e rode, nesta ordem, o conteúdo de `supabase/migrations/0001_base.sql` e de `supabase/migrations/0002_whatsapp.sql`.
+2. No Supabase, abra **SQL Editor** e rode, nesta ordem, o conteúdo de cada arquivo em `supabase/migrations/` (de `0001_base.sql` até o número mais alto, hoje `0005_chat_whatsapp_web.sql`).
 3. Em **Authentication > URL Configuration**, coloque o endereço do site (ex.: `https://crm-av.vercel.app`) em **Site URL** e adicione `https://crm-av.vercel.app/auth/confirmar` em **Redirect URLs**.
 4. Em **Project Settings > API**, copie a **Project URL** e a chave **anon public**.
 5. Suba a Evolution API (veja abaixo) e anote o endereço e a chave dela.

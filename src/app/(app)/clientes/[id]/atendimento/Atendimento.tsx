@@ -4,6 +4,12 @@ import { createClient } from "@/lib/supabase/server";
 import { ConectarWhatsapp } from "./ConectarWhatsapp";
 import { Inbox, type Conversa, type Mensagem } from "./Inbox";
 
+const COLUNAS_CONVERSA = "id, jid, nome, ultima_mensagem, ultima_em, nao_lidas";
+const COLUNAS_CONVERSA_0005 = "favorita, fixada";
+const COLUNAS_MENSAGEM = "id, wa_id, de_mim, tipo, texto, midia_nome, enviada_em";
+const COLUNAS_MENSAGEM_0005 =
+  "resposta_wa_id, resposta_texto, encaminhada, minha_reacao, reacao_contato, fixada, favorita, apagada";
+
 type Props = { clienteId: string; nomeCliente: string; conversaId?: string };
 
 export async function Atendimento({ clienteId, nomeCliente, conversaId }: Props) {
@@ -18,13 +24,16 @@ export async function Atendimento({ clienteId, nomeCliente, conversaId }: Props)
     return <ConectarWhatsapp clienteId={clienteId} nomeCliente={nomeCliente} conexao={conexao} />;
   }
 
-  const [{ data: conversas }, { data: etiquetas }, { data: marcadas }] = await Promise.all([
+  // Com a migração 0005 vêm também favoritas e fixadas; sem ela, o chat continua funcionando.
+  const buscarConversas = (colunas: string) =>
     supabase
       .from("conversas")
-      .select("id, jid, nome, ultima_mensagem, ultima_em, nao_lidas")
+      .select(colunas)
       .eq("cliente_id", clienteId)
       .order("ultima_em", { ascending: false, nullsFirst: false })
-      .limit(200),
+      .limit(200);
+  const [resConversas, { data: etiquetas }, { data: marcadas }] = await Promise.all([
+    buscarConversas(`${COLUNAS_CONVERSA}, ${COLUNAS_CONVERSA_0005}`),
     supabase.from("etiquetas").select("id, nome, cor").order("criado_em"),
     supabase
       .from("conversa_etiquetas")
@@ -32,27 +41,32 @@ export async function Atendimento({ clienteId, nomeCliente, conversaId }: Props)
       .eq("conversa.cliente_id", clienteId),
   ]);
 
+  const conversas = (resConversas.error ? (await buscarConversas(COLUNAS_CONVERSA)).data : resConversas.data) as unknown as Conversa[] | null;
+
   const marcacoes: Record<string, string[]> = {};
   for (const m of marcadas ?? []) (marcacoes[m.conversa_id] ??= []).push(m.etiqueta_id);
 
   const selecionada = (conversas ?? []).find((c) => c.id === conversaId) ?? null;
   let mensagens: Mensagem[] = [];
   if (selecionada) {
-    const { data } = await supabase
-      .from("mensagens")
-      .select("id, de_mim, tipo, texto, midia_nome, enviada_em")
-      .eq("conversa_id", selecionada.id)
-      .order("enviada_em", { ascending: false })
-      .limit(100);
-    mensagens = (data ?? []).reverse();
+    const buscarMensagens = (colunas: string) =>
+      supabase
+        .from("mensagens")
+        .select(colunas)
+        .eq("conversa_id", selecionada.id)
+        .order("enviada_em", { ascending: false })
+        .limit(150);
+    let res = await buscarMensagens(`${COLUNAS_MENSAGEM}, ${COLUNAS_MENSAGEM_0005}`);
+    if (res.error) res = await buscarMensagens(COLUNAS_MENSAGEM);
+    mensagens = ((res.data ?? []) as unknown as Mensagem[]).filter((m) => m.apagada !== "mim").reverse();
   }
 
   return (
     <Inbox
       clienteId={clienteId}
       numero={conexao.numero}
-      conversas={(conversas ?? []) as Conversa[]}
-      selecionada={selecionada as Conversa | null}
+      conversas={conversas ?? []}
+      selecionada={selecionada}
       mensagens={mensagens}
       etiquetas={(etiquetas ?? []) as Etiqueta[]}
       marcacoes={marcacoes}
