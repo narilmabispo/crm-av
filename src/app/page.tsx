@@ -6,38 +6,27 @@ import { MARCA } from "@/lib/marca";
 import { VENDAS } from "@/lib/vendas";
 
 export const metadata: Metadata = {
-  title: `${MARCA.nome} | O CRM da assistente virtual`,
+  title: `${MARCA.nome} | Todos os seus WhatsApps em um só lugar`,
   description:
-    "Atenda o WhatsApp de todos os seus clientes numa tela só, no visual do WhatsApp Web, com etiquetas, tarefas, lembretes e relatório mensal por cliente.",
+    "Todos os seus WhatsApps em um só lugar. Mais organização, menos abas abertas: atendimento no visual do WhatsApp Web, com etiquetas, tarefas, lembretes e relatório mensal por cliente.",
 };
 
-// Espaço marcado para um valor que ainda não foi definido (preço, dias de teste).
-function Falta({ children }: { children: React.ReactNode }) {
-  return (
-    <span className="mx-0.5 inline-block rounded-md border border-dashed border-amber-500 bg-amber-100 px-1.5 text-amber-800">
-      {children}
-    </span>
-  );
-}
+const garantia = `${VENDAS.garantiaDias} dias de garantia`;
+const menorPreco = VENDAS.planos[0].primeiroMes;
 
-const dias = VENDAS.diasTeste;
-function DiasTeste() {
-  return dias ? <>{dias} dias</> : <Falta>__ dias</Falta>;
-}
-
-function BotaoTeste({ className = "", texto }: { className?: string; texto?: string }) {
+function BotaoAssinar({ className = "", texto }: { className?: string; texto?: string }) {
   return (
-    <Link href="/cadastro" className={`botao px-6 py-3.5 text-base shadow-lg shadow-marca/30 ${className}`}>
-      {texto ?? "Quero testar grátis"}
+    <a href="#planos" className={`botao px-6 py-3.5 text-base shadow-lg shadow-marca/30 ${className}`}>
+      {texto ?? `Assinar a partir de ${menorPreco}`}
       <Icone nome="seta" className="h-5 w-5" />
-    </Link>
+    </a>
   );
 }
 
 function Titulo({ selo, children, texto }: { selo: string; children: React.ReactNode; texto?: string }) {
   return (
     <div className="mx-auto max-w-2xl text-center">
-      <span className="inline-block rounded-full bg-orange-100 px-3 py-1 text-xs font-semibold tracking-wide text-laranja-escura uppercase">
+      <span className="inline-block rounded-full bg-laranja/15 px-3 py-1 text-xs font-semibold tracking-wide text-laranja-escura uppercase">
         {selo}
       </span>
       <h2 className="mt-4 text-3xl font-bold text-tinta sm:text-4xl">{children}</h2>
@@ -55,7 +44,7 @@ function TelaExemplo() {
     { nome: "Loja Flor de Lis", msg: "Chegou o pedido 🎉", hora: "Ontem", naoLidas: 0, cor: "bg-sky-400", etiqueta: "Pós-venda" },
   ];
   return (
-    <div className="overflow-hidden rounded-2xl border border-white/60 bg-wa-fundo text-left shadow-2xl shadow-violet-400/30">
+    <div className="overflow-hidden rounded-2xl border border-white/60 bg-wa-fundo text-left shadow-2xl shadow-marca/30">
       <div className="flex items-center gap-2 border-b border-wa-borda bg-wa-painel px-4 py-2.5">
         <span className="h-2.5 w-2.5 rounded-full bg-red-400" />
         <span className="h-2.5 w-2.5 rounded-full bg-amber-400" />
@@ -115,6 +104,12 @@ function TelaExemplo() {
   );
 }
 
+const BENEFICIOS: { titulo: string; texto: string; icone: NomeIcone }[] = [
+  { titulo: "Tudo centralizado", texto: "Tenha os acessos dos seus clientes organizados em uma única interface.", icone: "whatsapp" },
+  { titulo: "Menos tempo perdido", texto: "Reduza a necessidade de abrir e localizar diferentes páginas para trabalhar.", icone: "busca" },
+  { titulo: "Uma rotina mais profissional", texto: "Organize sua operação e esteja preparada para gerenciar mais clientes.", icone: "coroa" },
+];
+
 const DORES = [
   "Dois ou três celulares em cima da mesa, um para cada cliente.",
   "WhatsApp Web aberto em várias abas e a dúvida de qual é de quem.",
@@ -149,8 +144,12 @@ function itensDoPlano({ plano }: { plano: (typeof VENDAS.planos)[number] }) {
 
 const DUVIDAS = [
   {
-    p: "Preciso de cartão de crédito para testar?",
-    r: "Não. Você cria sua conta só com nome, e-mail e senha e usa o ZapDesk durante o período de teste. Só paga se decidir continuar.",
+    p: "É uma assinatura?",
+    r: "Sim. O ZapDesk é uma assinatura mensal com renovação automática. O primeiro mês tem preço promocional e, a partir do segundo, é cobrado o valor normal do plano todo mês, até você cancelar.",
+  },
+  {
+    p: "Como funciona a garantia?",
+    r: `Você tem ${VENDAS.garantiaDias} dias de garantia. Se nesse prazo achar que o ZapDesk não é para você, pede o reembolso pela Kiwify e recebe o valor de volta.`,
   },
   {
     p: "O WhatsApp do meu cliente continua funcionando no celular dele?",
@@ -170,15 +169,15 @@ const DUVIDAS = [
   },
   {
     p: "Tem fidelidade? Como cancelo?",
-    r: "Não tem fidelidade. A assinatura é mensal e você cancela quando quiser pela Kiwify. Seu acesso continua até o fim do período já pago.",
+    r: "Não tem fidelidade. Você cancela quando quiser pela Kiwify e a renovação para de ser cobrada. Seu acesso continua até o fim do período já pago.",
   },
 ];
 
 export default function PaginaDeVendas() {
   return (
-    <div className="bg-background text-foreground">
+    <div className="paleta-vendas bg-background text-foreground">
       {/* Topo */}
-      <header className="sticky top-0 z-20 border-b border-violet-100 bg-white/85 backdrop-blur">
+      <header className="sticky top-0 z-20 border-b border-lilas/40 bg-white/85 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
           <Link href="/" aria-label={MARCA.nome}>
             <Logo />
@@ -193,50 +192,93 @@ export default function PaginaDeVendas() {
             <Link href="/login" className="hidden px-3 py-2 text-sm font-semibold text-tinta hover:text-marca sm:inline">
               Entrar
             </Link>
-            <Link href="/cadastro" className="botao">
-              Testar grátis
-            </Link>
+            <a href="#planos" className="botao">
+              Assinar
+            </a>
           </div>
         </div>
       </header>
 
       {/* Abertura */}
-      <section className="relative overflow-hidden bg-gradient-to-br from-[#f6f0ff] via-creme to-[#f1e8ff]">
-        <div className="pointer-events-none absolute -top-32 -left-32 h-80 w-80 rounded-full bg-violet-300/40 blur-3xl" />
-        <div className="pointer-events-none absolute -right-24 -bottom-32 h-96 w-96 rounded-full bg-orange-200/50 blur-3xl" />
+      <section className="relative overflow-hidden bg-gradient-to-br from-lavanda via-creme to-lavanda">
+        <div className="pointer-events-none absolute -top-32 -left-32 h-80 w-80 rounded-full bg-marca/25 blur-3xl" />
+        <div className="pointer-events-none absolute -right-24 -bottom-32 h-96 w-96 rounded-full bg-laranja/25 blur-3xl" />
         <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-4 py-16 sm:px-6 lg:grid-cols-2 lg:py-24">
           <div className="text-center lg:text-left">
             <span className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1 text-sm font-medium text-marca-escura shadow-sm">
-              <Simbolo className="h-4 w-5" /> Feito para assistentes virtuais
+              <Simbolo className="h-4 w-5" /> Todos os atendimentos numa única mesa de trabalho
             </span>
             <h1 className="mt-5 text-4xl leading-tight font-extrabold text-tinta sm:text-5xl">
-              O WhatsApp de todos os seus clientes <span className="text-laranja">numa tela só.</span>
+              Chega de viver entre abas. <span className="text-laranja">Seus WhatsApps, em um só lugar.</span>
             </h1>
             <p className="mt-5 text-lg text-gray-600">
-              Pare de trocar de celular e de aba. Com o {MARCA.nome} você atende cada cliente no visual do WhatsApp Web,
-              organiza as conversas com etiquetas, não esquece nenhuma tarefa e entrega um relatório no fim do mês.
+              Centralize o acesso aos WhatsApps dos seus clientes em uma única plataforma e simplifique sua rotina de
+              atendimento como assistente virtual.
             </p>
             <div className="mt-8 flex flex-col items-center gap-3 sm:flex-row sm:justify-center lg:justify-start">
-              <BotaoTeste />
-              <a href="#planos" className="botao-laranja px-6 py-3.5 text-base">
-                Ver planos
+              <BotaoAssinar />
+              <a href="#como-funciona" className="botao-laranja px-6 py-3.5 text-base">
+                Ver como funciona
               </a>
             </div>
             <p className="mt-4 text-sm text-gray-500">
-              <DiasTeste /> grátis · sem cartão de crédito · cancele quando quiser
+              Assinatura mensal · {garantia} · cancele quando quiser
             </p>
           </div>
           <TelaExemplo />
         </div>
       </section>
 
+      {/* Benefícios */}
+      <section className="mx-auto -mt-8 max-w-6xl px-4 sm:px-6">
+        <div className="relative grid gap-4 md:grid-cols-3">
+          {BENEFICIOS.map((b) => (
+            <div key={b.titulo} className="cartao flex items-start gap-4 p-6 shadow-md">
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-lavanda text-marca">
+                <Icone nome={b.icone} className="h-6 w-6" />
+              </span>
+              <div>
+                <h3 className="text-lg font-semibold text-tinta">{b.titulo}</h3>
+                <p className="mt-1 text-gray-600">{b.texto}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Conheça o ZapDesk */}
+      <section className="mx-auto max-w-3xl px-4 pt-20 text-center sm:px-6">
+        <span className="inline-block rounded-full bg-laranja/15 px-3 py-1 text-xs font-semibold tracking-wide text-laranja-escura uppercase">
+          Conheça o {MARCA.nome}
+        </span>
+        <h2 className="mt-4 text-3xl font-bold text-tinta sm:text-4xl">{MARCA.slogan}</h2>
+        <p className="mt-6 text-xl font-medium text-tinta">
+          Cansada de abrir várias janelas para acessar os WhatsApps dos seus clientes?
+        </p>
+        <p className="mt-4 text-lg text-gray-600">
+          Com o {MARCA.nome}, você reúne o acesso aos diferentes WhatsApps que administra em uma única plataforma,
+          conectando as sessões por QR Code e simplificando sua rotina de atendimento.
+        </p>
+        <ul className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row sm:flex-wrap">
+          {["Mais organização no dia a dia", "Menos troca de janelas", "Uma experiência de trabalho mais prática"].map((t) => (
+            <li key={t} className="rounded-full bg-white px-4 py-2 font-medium text-tinta shadow-sm">
+              ✨ {t}
+            </li>
+          ))}
+        </ul>
+        <p className="mt-8 text-lg font-semibold text-marca-escura">
+          Você cuida dos atendimentos. O {MARCA.nome} ajuda a organizar sua rotina.
+        </p>
+        <p className="mt-2 text-gray-600">Conheça uma forma mais simples de gerenciar múltiplos WhatsApps.</p>
+      </section>
+
       {/* Dor */}
       <section className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
-        <Titulo selo="Sua rotina hoje">Atender vários clientes não precisa ser uma bagunça</Titulo>
+        <Titulo selo="Sua rotina hoje">Quantas abas do WhatsApp você precisa abrir para trabalhar hoje?</Titulo>
         <div className="mt-12 grid gap-4 sm:grid-cols-2">
           {DORES.map((d) => (
             <div key={d} className="cartao flex items-start gap-3 p-5">
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-orange-50 text-laranja">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-laranja/10 text-laranja">
                 <Icone nome="fechar" className="h-4 w-4" />
               </span>
               <p className="text-gray-700">{d}</p>
@@ -244,15 +286,15 @@ export default function PaginaDeVendas() {
           ))}
         </div>
         <p className="mx-auto mt-10 max-w-2xl text-center text-lg font-medium text-tinta">
-          Se você se reconheceu em pelo menos um desses, o {MARCA.nome} foi feito para você.
+          Feito para assistentes virtuais que cuidam de vários clientes sem querer enlouquecer com tantas janelas.
         </p>
       </section>
 
       {/* Como funciona */}
       <section id="como-funciona" className="scroll-mt-20 bg-lavanda py-20">
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
-          <Titulo selo="Como funciona" texto="Em poucos minutos você sai de vários celulares para uma central organizada.">
-            Três passos e pronto
+          <Titulo selo="Como funciona" texto="Em poucos minutos você sai de vários celulares para uma única mesa de trabalho.">
+            Seus clientes são vários. Sua central de atendimento pode ser uma só.
           </Titulo>
           <ol className="mt-12 grid gap-6 md:grid-cols-3">
             {PASSOS.map((p, i) => (
@@ -273,13 +315,13 @@ export default function PaginaDeVendas() {
 
       {/* Recursos */}
       <section id="recursos" className="mx-auto max-w-6xl scroll-mt-20 px-4 py-20 sm:px-6">
-        <Titulo selo="Recursos" texto="Tudo o que uma assistente virtual precisa para atender bem e mostrar resultado.">
+        <Titulo selo="Recursos" texto="Tudo o que você precisa para atender vários WhatsApps, atender bem e mostrar resultado.">
           Organização de verdade, sem complicação
         </Titulo>
         <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {RECURSOS.map((r) => (
             <div key={r.titulo} className="cartao p-6 transition hover:-translate-y-0.5 hover:shadow-md">
-              <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-orange-50 text-laranja">
+              <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-laranja/10 text-laranja">
                 <Icone nome={r.icone} className="h-6 w-6" />
               </span>
               <h3 className="mt-4 text-lg font-semibold text-tinta">{r.titulo}</h3>
@@ -292,7 +334,7 @@ export default function PaginaDeVendas() {
       {/* Planos */}
       <section id="planos" className="scroll-mt-20 bg-gradient-to-b from-lavanda to-background py-20">
         <div className="mx-auto max-w-5xl px-4 sm:px-6">
-          <Titulo selo="Planos" texto="Escolha pelo número de clientes que você atende. Todos os recursos estão em todos os planos.">
+          <Titulo selo="Planos" texto="Assinatura mensal, escolhida pelo número de clientes que você atende. Todos os recursos estão em todos os planos.">
             Um plano do tamanho da sua carteira
           </Titulo>
           <div className="mt-12 grid gap-6 md:grid-cols-2">
@@ -300,7 +342,7 @@ export default function PaginaDeVendas() {
               <div
                 key={p.id}
                 className={`relative flex flex-col rounded-3xl bg-white p-8 shadow-sm ${
-                  p.destaque ? "border-2 border-marca shadow-xl shadow-violet-200/60" : "border border-gray-100"
+                  p.destaque ? "border-2 border-marca shadow-xl shadow-marca/20" : "border border-gray-100"
                 }`}
               >
                 {p.destaque && (
@@ -310,9 +352,12 @@ export default function PaginaDeVendas() {
                 )}
                 <h3 className="text-xl font-bold text-tinta">{p.nome}</h3>
                 <p className="mt-1 text-gray-600">Para quem atende até {p.clientes} clientes</p>
-                <p className="mt-6 flex items-end gap-1">
-                  <span className="titulo text-4xl font-extrabold text-tinta">{p.preco ?? <Falta>R$ __</Falta>}</span>
-                  <span className="mb-1 text-gray-500">/mês</span>
+                <p className="mt-6 text-sm font-semibold text-laranja-escura">Primeiro mês</p>
+                <p className="flex items-end gap-1">
+                  <span className="titulo text-4xl font-extrabold text-tinta">{p.primeiroMes}</span>
+                </p>
+                <p className="mt-1 text-gray-600">
+                  Depois, <strong className="text-tinta">{p.renovacao}/mês</strong> na renovação mensal
                 </p>
                 <ul className="mt-6 flex-1 space-y-3">
                   {itensDoPlano({ plano: p }).map((item) => (
@@ -330,15 +375,15 @@ export default function PaginaDeVendas() {
                 >
                   Assinar o {p.nome}
                 </a>
-                <Link href="/cadastro" className="mt-3 text-center text-sm font-medium text-marca hover:underline">
-                  ou comece com <DiasTeste /> grátis
-                </Link>
+                <p className="mt-3 flex items-center justify-center gap-1.5 text-sm text-gray-600">
+                  <Icone nome="cadeado" className="h-4 w-4 text-marca" />
+                  {garantia}
+                </p>
               </div>
             ))}
           </div>
           <p className="mt-6 text-center text-sm text-gray-500">
-            Pagamento seguro pela Kiwify. Use o mesmo e-mail da sua conta no {MARCA.nome} para o plano ser liberado
-            automaticamente.
+            Assinatura com renovação automática todo mês. Cancele quando quiser. Pagamento seguro pela Kiwify.
           </p>
         </div>
       </section>
@@ -385,16 +430,17 @@ export default function PaginaDeVendas() {
           <div className="pointer-events-none absolute -top-20 -right-20 h-64 w-64 rounded-full bg-marca/50 blur-3xl" />
           <div className="pointer-events-none absolute -bottom-24 -left-16 h-64 w-64 rounded-full bg-laranja/40 blur-3xl" />
           <div className="relative">
-            <h2 className="text-3xl font-bold sm:text-4xl">{MARCA.slogan}</h2>
-            <p className="mx-auto mt-4 max-w-xl text-lg text-violet-100">
-              Teste o {MARCA.nome} por <DiasTeste /> sem pagar nada e veja como sua rotina fica mais leve.
+            <h2 className="text-3xl font-bold sm:text-4xl">Menos abas abertas. Mais organização para sua operação crescer.</h2>
+            <p className="mx-auto mt-4 max-w-xl text-lg text-white/80">
+              Simplifique sua rotina e conheça uma nova forma de gerenciar seus atendimentos. Comece por {menorPreco} no
+              primeiro mês. Se não gostar, você tem {garantia} para pedir seu dinheiro de volta.
             </p>
-            <BotaoTeste className="mt-8" texto="Criar minha conta grátis" />
+            <BotaoAssinar className="mt-8" texto="Quero assinar o ZapDesk" />
           </div>
         </div>
       </section>
 
-      <footer className="border-t border-violet-100 py-8">
+      <footer className="border-t border-lilas/40 py-8">
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-4 text-sm text-gray-500 sm:flex-row sm:px-6">
           <Logo />
           <p>
