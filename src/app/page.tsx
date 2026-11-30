@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Icone, type NomeIcone } from "@/components/Icone";
 import { Logo, Simbolo } from "@/components/Logo";
+import { Mancha } from "@/components/Mancha";
 import { MARCA } from "@/lib/marca";
 import { VENDAS } from "@/lib/vendas";
 
@@ -196,7 +197,7 @@ export default function PaginaDeVendas() {
   return (
     <div className="bg-creme text-foreground">
       {/* Topo */}
-      <header className="sticky top-0 z-20 border-b border-lilas/40 bg-white/85 backdrop-blur">
+      <header className="sticky top-0 z-20 border-b border-lilas/40 bg-white/95">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
           <Link href="/" aria-label={MARCA.nome}>
             <Logo />
@@ -220,8 +221,8 @@ export default function PaginaDeVendas() {
 
       {/* Abertura */}
       <section className="relative overflow-hidden bg-gradient-to-br from-lavanda via-creme to-lavanda">
-        <div className="pointer-events-none absolute -top-32 -left-32 h-80 w-80 rounded-full bg-marca/25 blur-3xl" />
-        <div className="pointer-events-none absolute -right-24 -bottom-32 h-96 w-96 rounded-full bg-pessego/40 blur-3xl" />
+        <Mancha className="-top-40 -left-40 h-[28rem] w-[28rem]" cor="rgb(139 92 246 / 0.25)" />
+        <Mancha className="-right-32 -bottom-40 h-[32rem] w-[32rem]" cor="rgb(253 186 116 / 0.4)" />
         <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-4 py-16 sm:px-6 lg:grid-cols-2 lg:py-24">
           <div className="text-center lg:text-left">
             <span className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1 text-sm font-medium text-marca-escura shadow-sm">
@@ -481,8 +482,8 @@ export default function PaginaDeVendas() {
       {/* Chamada final */}
       <section className="px-4 py-20 sm:px-6">
         <div className="relative mx-auto max-w-5xl overflow-hidden rounded-3xl bg-tinta px-6 py-14 text-center text-white sm:px-12">
-          <div className="pointer-events-none absolute -top-20 -right-20 h-64 w-64 rounded-full bg-marca/50 blur-3xl" />
-          <div className="pointer-events-none absolute -bottom-24 -left-16 h-64 w-64 rounded-full bg-laranja/40 blur-3xl" />
+          <Mancha className="-top-28 -right-28 h-96 w-96" cor="rgb(139 92 246 / 0.5)" />
+          <Mancha className="-bottom-32 -left-24 h-96 w-96" cor="rgb(249 115 22 / 0.4)" />
           <div className="relative">
             <h2 className="text-3xl font-bold sm:text-4xl">Menos abas abertas. Mais organização para sua operação crescer.</h2>
             <p className="mx-auto mt-4 max-w-xl text-lg text-white/80">
