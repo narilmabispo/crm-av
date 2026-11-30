@@ -58,8 +58,10 @@ Variáveis na Vercel:
 
 - `KIWIFY_WEBHOOK_TOKEN`: o token que a Kiwify mostra ao criar o webhook.
 - `KIWIFY_CHECKOUT_PLANO_3` e `KIWIFY_CHECKOUT_PLANO_5`: o link de checkout de cada produto.
-- `KIWIFY_PRODUTO_PLANO_3` e `KIWIFY_PRODUTO_PLANO_5` (opcionais): o código de cada produto. Sem eles, o plano é
-  reconhecido pelo nome do produto, que precisa ter "3 clientes" ou "5 clientes".
+- `KIWIFY_PRODUTO_PLANO_3` e `KIWIFY_PRODUTO_PLANO_5` (opcionais): códigos extras do produto ou do plano.
+
+O plano pago é reconhecido pelo código no fim do link de checkout (pode ser um produto só com vários planos) ou,
+se não vier, pelo nome do plano/produto com "3 clientes" ou "5 clientes".
 
 Tudo que a Kiwify envia fica registrado na tabela `kiwify_eventos` do Supabase. Se uma AV pagou e o plano não
 liberou, procure ali pelo e-mail: `sem_cadastro` quer dizer que ela comprou com um e-mail diferente do login.
