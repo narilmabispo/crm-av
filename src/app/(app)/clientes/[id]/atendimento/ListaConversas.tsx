@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Icone } from "@/components/Icone";
 import { corDaEtiqueta, type Etiqueta } from "@/lib/etiquetas";
+import { NAO_SUPORTADA } from "@/lib/mensagem-whatsapp";
 import { desconectarWhatsapp, importarHistorico, novaConversa } from "./actions";
 import { Avatar } from "./Encaminhar";
 import { quandoNaLista, telefone, titulo } from "./formato";
@@ -248,7 +249,9 @@ export function ListaConversas({
                     </span>
                   </div>
                   <div className="flex items-center gap-1.5">
-                    <p className="min-w-0 flex-1 truncate text-sm text-wa-suave">{c.ultima_mensagem}</p>
+                    <p className="min-w-0 flex-1 truncate text-sm text-wa-suave">
+                      {c.ultima_mensagem === NAO_SUPORTADA ? "📱 Mensagem para ver no celular" : c.ultima_mensagem}
+                    </p>
                     {c.favorita && <Icone nome="estrela" className="h-3.5 w-3.5 shrink-0 fill-current text-wa-suave" />}
                     {c.fixada && <Icone nome="fixar" className="h-4 w-4 shrink-0 text-wa-suave" />}
                     {naoLida && (

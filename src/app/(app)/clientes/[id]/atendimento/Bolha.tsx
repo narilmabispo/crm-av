@@ -1,5 +1,5 @@
 import { Icone } from "@/components/Icone";
-import { PREVIA } from "@/lib/mensagem-whatsapp";
+import { NAO_SUPORTADA, PREVIA } from "@/lib/mensagem-whatsapp";
 import { hora } from "./formato";
 import type { Mensagem } from "./Inbox";
 
@@ -29,6 +29,7 @@ function Conteudo({ m }: { m: Mensagem }) {
         </a>
       );
     default:
+      if (m.texto === NAO_SUPORTADA) return null; // o aviso amigável sai no lugar do texto
       return PREVIA[m.tipo] ? <p className="px-1 text-wa-suave">{PREVIA[m.tipo]}</p> : null;
   }
 }
@@ -116,7 +117,9 @@ export function Bolha({ m, autorCitada, destacada, aoAbrirMenu, aoReagir, aoIrPa
                 </button>
               )}
               <Conteudo m={m} />
-              {m.texto && (
+              {m.texto === NAO_SUPORTADA ? (
+                <p className="px-1 pr-16 text-wa-suave italic">📱 Este tipo de mensagem só aparece no celular</p>
+              ) : m.texto && (
                 <p className="px-1 break-words whitespace-pre-wrap">
                   <TextoComLinks texto={m.texto} />
                   {/* espaço reservado para a hora não cobrir o texto */}
@@ -128,7 +131,7 @@ export function Bolha({ m, autorCitada, destacada, aoAbrirMenu, aoReagir, aoIrPa
 
           <p
             className={`flex items-center justify-end gap-1 px-1 text-[11px] text-wa-suave ${
-              m.texto && !apagada ? "-mt-4" : "mt-0.5"
+              m.texto && !apagada && m.texto !== NAO_SUPORTADA ? "-mt-4" : "mt-0.5"
             } ${figurinha && !apagada ? "rounded bg-black/40 px-1.5" : ""}`}
           >
             {m.favorita && <Icone nome="estrela" className="h-3 w-3 fill-current" />}
