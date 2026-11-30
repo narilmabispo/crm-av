@@ -1,3 +1,4 @@
+import { EscolherPlano, precoPlano } from "@/components/EscolherPlano";
 import { Icone } from "@/components/Icone";
 import { carregarConta } from "@/lib/conta";
 import { dataLonga, dinheiro } from "@/lib/datas";
@@ -20,14 +21,24 @@ type Plano = {
   recursos: string[] | null;
 };
 
-const preco = (p: Plano) => (p.preco_centavos > 0 ? `${dinheiro(p.preco_centavos)}/mês` : "Preço a definir");
+const PAGAMENTO: Record<string, { nome: string; cor: string }> = {
+  pago: { nome: "Pago", cor: "bg-emerald-100 text-emerald-800" },
+  pendente: { nome: "Aguardando", cor: "bg-amber-100 text-amber-800" },
+  recusado: { nome: "Recusado", cor: "bg-red-100 text-red-800" },
+  reembolsado: { nome: "Reembolsado", cor: "bg-gray-100 text-gray-700" },
+};
 
 export default async function Perfil() {
   const { supabase, user, nome, totalClientes, limite } = await carregarConta();
-  const [{ data: assistente }, { data: assinatura }, { data: planos }] = await Promise.all([
+  const [{ data: assistente }, { data: assinatura }, { data: planos }, { data: pagamentos }] = await Promise.all([
     supabase.from("assistentes").select("*").eq("id", user.id).single(),
     supabase.from("assinaturas").select("status, proxima_cobranca, criado_em, plano_id").eq("assistente_id", user.id).single(),
     supabase.from("planos").select("*").order("limite_clientes"),
+    supabase
+      .from("pagamentos")
+      .select("id, plano_id, valor_centavos, status, pago_em, criado_em")
+      .order("criado_em", { ascending: false })
+      .limit(12),
   ]);
 
   const dados: DadosPerfil = {
@@ -72,7 +83,7 @@ export default async function Perfil() {
               <Icone nome="coroa" className="h-7 w-7 text-laranja" />
             </div>
             {plano?.descricao && <p className="mt-2 text-sm text-gray-700">{plano.descricao}</p>}
-            <p className="titulo mt-4 text-2xl font-bold text-tinta">{plano ? preco(plano) : "—"}</p>
+            <p className="titulo mt-4 text-2xl font-bold text-tinta">{plano ? precoPlano(plano) : "—"}</p>
 
             <dl className="mt-4 space-y-2 text-sm">
               <div className="flex justify-between gap-3">
@@ -82,7 +93,7 @@ export default async function Perfil() {
                 </dd>
               </div>
               <div className="flex justify-between gap-3">
-                <dt className="text-gray-600">Próxima cobrança</dt>
+                <dt className="text-gray-600">{assinatura?.status === "cancelada" ? "Acesso até" : "Próxima cobrança"}</dt>
                 <dd className="font-medium">{assinatura?.proxima_cobranca ? dataLonga(assinatura.proxima_cobranca) : "A definir"}</dd>
               </div>
               <div className="flex justify-between gap-3">
@@ -112,28 +123,40 @@ export default async function Perfil() {
           </div>
 
           <div className="cartao p-5 text-sm">
-            <h3 className="mb-3 font-semibold text-tinta">Planos disponíveis</h3>
-            <ul className="space-y-3">
-              {lista.map((p) => (
-                <li
-                  key={p.id}
-                  className={`rounded-xl border p-4 ${p.id === plano?.id ? "border-marca bg-lavanda" : "border-gray-200"}`}
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <p className="font-medium">{p.nome}</p>
-                    {p.id === plano?.id && <span className="text-xs font-semibold text-marca-escura">Seu plano</span>}
-                  </div>
-                  <p className="text-gray-600">
-                    Até {p.limite_clientes} clientes · {preco(p)}
-                  </p>
-                </li>
-              ))}
-            </ul>
+            <h3 className="mb-3 font-semibold text-tinta">{assinatura?.status === "ativa" ? "Trocar de plano" : "Planos disponíveis"}</h3>
+            <EscolherPlano
+              planos={lista}
+              planoAtual={plano?.id ?? null}
+              status={assinatura?.status ?? "cancelada"}
+              email={user.email ?? ""}
+              nome={dados.nome}
+            />
           </div>
 
           <div className="cartao p-5 text-sm">
-            <h3 className="mb-1 font-semibold text-tinta">Histórico de pagamentos</h3>
-            <p className="text-gray-500">Os pagamentos vão aparecer aqui quando a cobrança automática for ligada.</p>
+            <h3 className="mb-3 font-semibold text-tinta">Histórico de pagamentos</h3>
+            {(pagamentos ?? []).length === 0 ? (
+              <p className="text-gray-500">Nenhum pagamento ainda. Eles aparecem aqui assim que a Kiwify confirmar.</p>
+            ) : (
+              <ul className="divide-y divide-gray-100">
+                {(pagamentos ?? []).map((pg) => {
+                  const st = PAGAMENTO[pg.status] ?? PAGAMENTO.pendente;
+                  const nomePlano = lista.find((p) => p.id === pg.plano_id)?.nome ?? "Assinatura";
+                  return (
+                    <li key={pg.id} className="flex items-center justify-between gap-3 py-2.5">
+                      <div>
+                        <p className="font-medium">{nomePlano}</p>
+                        <p className="text-xs text-gray-500">{dataLonga((pg.pago_em ?? pg.criado_em).slice(0, 10))}</p>
+                      </div>
+                      <div className="text-right">
+                        <p className="font-medium">{dinheiro(pg.valor_centavos)}</p>
+                        <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${st.cor}`}>{st.nome}</span>
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
           </div>
         </section>
       </div>
