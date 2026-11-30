@@ -42,3 +42,26 @@ cp .env.example .env.local   # preencha com os dados do Supabase
 npm install
 npm run dev
 ```
+
+## Assinaturas pela Kiwify
+
+As AVs assinam e trocam de plano pagando na Kiwify. A cada pagamento, renovação, atraso, cancelamento ou
+reembolso, a Kiwify avisa o sistema (webhook em `/api/kiwify/webhook`) e o plano, a situação e o histórico de
+pagamentos da AV são atualizados sozinhos. A AV é reconhecida pelo **e-mail**: precisa ser o mesmo do login.
+
+- **Ativa** ou **período de teste**: usa tudo.
+- **Pagamento atrasado**: continua atendendo, mas não adiciona clientes; aparece um aviso no topo.
+- **Cancelada**: usa até o fim do período já pago. Depois disso, só vê a tela para assinar de novo.
+- **Reembolso ou estorno**: o acesso acaba na hora.
+
+Variáveis na Vercel:
+
+- `KIWIFY_WEBHOOK_TOKEN`: o token que a Kiwify mostra ao criar o webhook.
+- `KIWIFY_CHECKOUT_PLANO_3` e `KIWIFY_CHECKOUT_PLANO_5`: o link de checkout de cada produto.
+- `KIWIFY_PRODUTO_PLANO_3` e `KIWIFY_PRODUTO_PLANO_5` (opcionais): códigos extras do produto ou do plano.
+
+O plano pago é reconhecido pelo código no fim do link de checkout (pode ser um produto só com vários planos) ou,
+se não vier, pelo nome do plano/produto com "3 clientes" ou "5 clientes".
+
+Tudo que a Kiwify envia fica registrado na tabela `kiwify_eventos` do Supabase. Se uma AV pagou e o plano não
+liberou, procure ali pelo e-mail: `sem_cadastro` quer dizer que ela comprou com um e-mail diferente do login.

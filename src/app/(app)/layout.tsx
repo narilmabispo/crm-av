@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { AssinaturaVencida } from "@/components/AssinaturaVencida";
 import { Icone } from "@/components/Icone";
 import { MenuLateral } from "@/components/MenuLateral";
 import { carregarConta } from "@/lib/conta";
@@ -6,7 +7,7 @@ import { iniciais } from "@/lib/whatsapps";
 import { sair } from "../(auth)/actions";
 
 export default async function LayoutApp({ children }: { children: React.ReactNode }) {
-  const { supabase, user, nome, plano, totalClientes, limite } = await carregarConta();
+  const { supabase, user, nome, plano, totalClientes, limite, status, liberada } = await carregarConta();
   const { count: naoLidas } = await supabase
     .from("conversas")
     .select("id", { count: "exact", head: true })
@@ -57,7 +58,20 @@ export default async function LayoutApp({ children }: { children: React.ReactNod
             </div>
           </details>
         </header>
-        <main className="mx-auto max-w-6xl px-4 pt-2 pb-10 sm:px-8">{children}</main>
+        <main className="mx-auto max-w-6xl px-4 pt-2 pb-10 sm:px-8">
+          {status === "atrasada" && (
+            <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">
+              <p>
+                <strong>Pagamento atrasado.</strong> Você pode continuar atendendo, mas não pode adicionar clientes até a
+                assinatura ser paga na Kiwify.
+              </p>
+              <Link href="/perfil#financeiro" className="botao">
+                Ver pagamento
+              </Link>
+            </div>
+          )}
+          {liberada ? children : <AssinaturaVencida email={user.email ?? ""} nome={nome} planoAtual={plano?.id ?? null} status={status} />}
+        </main>
       </div>
     </div>
   );
