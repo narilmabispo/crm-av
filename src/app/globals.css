@@ -8,11 +8,6 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-}
-
-/* Cores da marca fora do "inline" para poderem ser trocadas numa parte da página (ex.: .paleta-vendas). */
-@theme {
   /* Roxo principal da marca (as classes "marca" são usadas no chat também). */
   --color-marca: #8b5cf6;
   --color-marca-escura: #6d28d9;
@@ -34,20 +29,7 @@
   --color-wa-verde: #21c063;
   --color-wa-recebida: #242626;
   --color-wa-enviada: #144d37;
-}
-
-/* Paleta da página de vendas: lavanda, coral, creme e grafite suave. */
-.paleta-vendas {
-  --color-marca: #8b6ccf;
-  --color-marca-escura: #6f52b5;
-  --color-laranja: #f28a54;
-  --color-laranja-escura: #d9693a;
-  --color-tinta: #34303b;
-  --color-lilas: #c9b8ef;
-  --color-creme: #fff8f2;
-  --color-lavanda: #f3eefb;
-  --background: #fff8f2;
-  --foreground: #34303b;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
 
 body {

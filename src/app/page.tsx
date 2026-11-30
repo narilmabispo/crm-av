@@ -6,9 +6,9 @@ import { MARCA } from "@/lib/marca";
 import { VENDAS } from "@/lib/vendas";
 
 export const metadata: Metadata = {
-  title: `${MARCA.nome} | Todos os seus WhatsApps em um só lugar`,
+  title: `${MARCA.nome} | Vários WhatsApps. Uma rotina mais simples.`,
   description:
-    "Todos os seus WhatsApps em um só lugar. Mais organização, menos abas abertas: atendimento no visual do WhatsApp Web, com etiquetas, tarefas, lembretes e relatório mensal por cliente.",
+    "Vários WhatsApps. Uma rotina mais simples. Todos os seus clientes numa só central: atendimento no visual do WhatsApp Web, com etiquetas, tarefas, lembretes e relatório mensal por cliente.",
 };
 
 const garantia = `${VENDAS.garantiaDias} dias de garantia`;
@@ -175,7 +175,7 @@ const DUVIDAS = [
 
 export default function PaginaDeVendas() {
   return (
-    <div className="paleta-vendas bg-background text-foreground">
+    <div className="bg-creme text-foreground">
       {/* Topo */}
       <header className="sticky top-0 z-20 border-b border-lilas/40 bg-white/85 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
@@ -202,18 +202,18 @@ export default function PaginaDeVendas() {
       {/* Abertura */}
       <section className="relative overflow-hidden bg-gradient-to-br from-lavanda via-creme to-lavanda">
         <div className="pointer-events-none absolute -top-32 -left-32 h-80 w-80 rounded-full bg-marca/25 blur-3xl" />
-        <div className="pointer-events-none absolute -right-24 -bottom-32 h-96 w-96 rounded-full bg-laranja/25 blur-3xl" />
+        <div className="pointer-events-none absolute -right-24 -bottom-32 h-96 w-96 rounded-full bg-pessego/40 blur-3xl" />
         <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-4 py-16 sm:px-6 lg:grid-cols-2 lg:py-24">
           <div className="text-center lg:text-left">
             <span className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1 text-sm font-medium text-marca-escura shadow-sm">
-              <Simbolo className="h-4 w-5" /> Todos os atendimentos numa única mesa de trabalho
+              <Simbolo className="h-4 w-5" /> {MARCA.slogan}
             </span>
             <h1 className="mt-5 text-4xl leading-tight font-extrabold text-tinta sm:text-5xl">
-              Chega de viver entre abas. <span className="text-laranja">Seus WhatsApps, em um só lugar.</span>
+              Vários WhatsApps. <span className="text-laranja">Uma rotina mais simples.</span>
             </h1>
             <p className="mt-5 text-lg text-gray-600">
-              Centralize o acesso aos WhatsApps dos seus clientes em uma única plataforma e simplifique sua rotina de
-              atendimento como assistente virtual.
+              Gerencie todos os seus atendimentos em um só lugar e tenha mais organização, praticidade e tempo para o que
+              realmente importa.
             </p>
             <div className="mt-8 flex flex-col items-center gap-3 sm:flex-row sm:justify-center lg:justify-start">
               <BotaoAssinar />
@@ -231,7 +231,16 @@ export default function PaginaDeVendas() {
 
       {/* Benefícios */}
       <section className="mx-auto -mt-8 max-w-6xl px-4 sm:px-6">
-        <div className="relative grid gap-4 md:grid-cols-3">
+        <div className="relative rounded-3xl bg-white p-6 text-center shadow-md sm:p-8">
+          <h2 className="text-2xl font-bold text-tinta sm:text-3xl">
+            Chega de viver entre abas. <span className="text-marca">Seus WhatsApps, em um só lugar.</span>
+          </h2>
+          <p className="mx-auto mt-3 max-w-2xl text-gray-600">
+            Centralize o acesso aos WhatsApps dos seus clientes em uma única plataforma e simplifique sua rotina de
+            atendimento como assistente virtual.
+          </p>
+        </div>
+        <div className="relative mt-4 grid gap-4 md:grid-cols-3">
           {BENEFICIOS.map((b) => (
             <div key={b.titulo} className="cartao flex items-start gap-4 p-6 shadow-md">
               <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-lavanda text-marca">
@@ -367,14 +376,12 @@ export default function PaginaDeVendas() {
                     </li>
                   ))}
                 </ul>
-                <a
-                  href={p.checkout}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                <Link
+                  href={`/cadastro?plano=${p.id}`}
                   className={`mt-8 w-full py-3.5 text-base ${p.destaque ? "botao" : "botao-laranja"}`}
                 >
                   Assinar o {p.nome}
-                </a>
+                </Link>
                 <p className="mt-3 flex items-center justify-center gap-1.5 text-sm text-gray-600">
                   <Icone nome="cadeado" className="h-4 w-4 text-marca" />
                   {garantia}
@@ -383,7 +390,8 @@ export default function PaginaDeVendas() {
             ))}
           </div>
           <p className="mt-6 text-center text-sm text-gray-500">
-            Assinatura com renovação automática todo mês. Cancele quando quiser. Pagamento seguro pela Kiwify.
+            Você cria sua conta e segue para o pagamento seguro na Kiwify. Assinatura com renovação automática todo mês;
+            cancele quando quiser.
           </p>
         </div>
       </section>

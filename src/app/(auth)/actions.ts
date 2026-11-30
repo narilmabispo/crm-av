@@ -2,7 +2,9 @@
 
 import { redirect } from "next/navigation";
 import { headers } from "next/headers";
+import { linkCheckout } from "@/lib/kiwify";
 import { createClient } from "@/lib/supabase/server";
+import { VENDAS } from "@/lib/vendas";
 
 export type EstadoForm = { erro?: string; aviso?: string };
 
@@ -20,19 +22,27 @@ export async function cadastrar(_: EstadoForm, form: FormData): Promise<EstadoFo
   const senha = String(form.get("senha"));
   if (senha.length < 8) return { erro: "A senha precisa ter pelo menos 8 caracteres." };
 
+  const email = String(form.get("email"));
+  const nome = String(form.get("nome"));
+  const escolhido = String(form.get("plano") ?? "");
+  const plano = VENDAS.planos.some((p) => p.id === escolhido) ? escolhido : VENDAS.planos[0].id;
+
   const origem = (await headers()).get("origin");
   const supabase = await createClient();
   const { data, error } = await supabase.auth.signUp({
-    email: String(form.get("email")),
+    email,
     password: senha,
     options: {
-      data: { nome: String(form.get("nome")) },
+      data: { nome, plano },
       emailRedirectTo: `${origem}/auth/confirmar`,
     },
   });
   if (error) return { erro: "Não foi possível criar a conta. Verifique o e-mail e tente novamente." };
-  if (!data.session) return { aviso: "Enviamos um link de confirmação para o seu e-mail." };
-  redirect("/painel");
+  if (!data.session) {
+    return { aviso: "Enviamos um link de confirmação para o seu e-mail. Depois de confirmar, é só fazer o pagamento." };
+  }
+  // Conta criada: segue direto para o pagamento na Kiwify, já com o e-mail preenchido.
+  redirect(linkCheckout(plano, email, nome) ?? "/painel");
 }
 
 export async function recuperarSenha(_: EstadoForm, form: FormData): Promise<EstadoForm> {
