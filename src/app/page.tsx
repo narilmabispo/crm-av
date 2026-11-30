@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { Icone, type NomeIcone } from "@/components/Icone";
 import { Logo, Simbolo } from "@/components/Logo";
@@ -10,6 +11,24 @@ export const metadata: Metadata = {
   description:
     "Vários WhatsApps. Uma rotina mais simples. Todos os seus clientes numa só central: atendimento no visual do WhatsApp Web, com etiquetas, tarefas, lembretes e relatório mensal por cliente.",
 };
+
+// Contatos para dúvidas.
+const CONTATO = {
+  instagram: "https://www.instagram.com/narilmabispo/",
+  whatsapp: "https://wa.me/557388110234",
+  whatsappTexto: "(73) 8811-0234",
+  email: "contato@narilmabispo.com.br",
+};
+
+function IconeInstagram({ className = "h-5 w-5" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true">
+      <rect x="3" y="3" width="18" height="18" rx="5" />
+      <circle cx="12" cy="12" r="4" />
+      <path d="M17.5 6.5h.01" />
+    </svg>
+  );
+}
 
 const garantia = `${VENDAS.garantiaDias} dias de garantia`;
 const menorPreco = VENDAS.planos[0].primeiroMes;
@@ -398,18 +417,33 @@ export default function PaginaDeVendas() {
 
       {/* Quem criou */}
       <section className="mx-auto max-w-4xl px-4 py-20 sm:px-6">
-        <div className="cartao flex flex-col items-center gap-6 p-8 text-center sm:flex-row sm:text-left">
-          <span className="titulo flex h-24 w-24 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-marca to-laranja text-3xl font-bold text-white">
-            NB
-          </span>
+        <div className="cartao flex flex-col items-center gap-8 p-8 text-center sm:flex-row sm:text-left">
+          <div className="shrink-0 rounded-full bg-gradient-to-br from-marca to-laranja p-1.5">
+            <Image
+              src="/narilma-bispo.jpg"
+              alt="Foto de Narilma Bispo"
+              width={176}
+              height={176}
+              className="h-40 w-40 rounded-full border-4 border-white object-cover sm:h-44 sm:w-44"
+            />
+          </div>
           <div>
             <span className="text-xs font-semibold tracking-wide text-laranja-escura uppercase">Quem está por trás</span>
-            <h2 className="mt-1 text-2xl font-bold text-tinta">Narilma Bispo · NB Digital</h2>
+            <h2 className="mt-1 text-2xl font-bold text-tinta">Narilma Bispo</h2>
+            <p className="font-medium text-marca-escura">Operação de Negócios Digitais</p>
             <p className="mt-3 text-gray-600">
-              Especialista em suporte e operações digitais, a Narilma conhece de perto a rotina de quem atende vários
-              negócios ao mesmo tempo. O {MARCA.nome} nasceu para resolver essa rotina: menos aparelhos, menos abas e
-              mais tempo para atender bem.
+              Organizo os bastidores de quem já vende online: alunos, WhatsApp, plataformas e processos. São mais de 10
+              anos em cursos, mentorias e lançamentos. O {MARCA.nome} nasceu dessa rotina, para quem atende vários
+              negócios ao mesmo tempo ter menos abas abertas e mais tempo para atender bem.
             </p>
+            <a
+              href={CONTATO.instagram}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="botao-laranja mt-5"
+            >
+              <IconeInstagram /> @narilmabispo
+            </a>
           </div>
         </div>
       </section>
@@ -428,6 +462,18 @@ export default function PaginaDeVendas() {
                 <p className="mt-3 text-gray-600">{d.r}</p>
               </details>
             ))}
+          </div>
+          <div className="cartao mt-8 p-6 text-center">
+            <p className="text-lg font-semibold text-tinta">Ainda ficou com alguma dúvida?</p>
+            <p className="mt-1 text-gray-600">Fale com a gente pelo WhatsApp ou por e-mail.</p>
+            <div className="mt-5 flex flex-col justify-center gap-3 sm:flex-row">
+              <a href={CONTATO.whatsapp} target="_blank" rel="noopener noreferrer" className="botao">
+                <Icone nome="whatsapp" className="h-5 w-5" /> {CONTATO.whatsappTexto}
+              </a>
+              <a href={`mailto:${CONTATO.email}`} className="botao-laranja">
+                <Icone nome="email" className="h-5 w-5" /> {CONTATO.email}
+              </a>
+            </div>
           </div>
         </div>
       </section>
@@ -451,9 +497,22 @@ export default function PaginaDeVendas() {
       <footer className="border-t border-lilas/40 py-8">
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-4 text-sm text-gray-500 sm:flex-row sm:px-6">
           <Logo />
-          <p>
-            © {new Date().getFullYear()} {MARCA.nome} · um produto NB Digital
-          </p>
+          <div className="text-center sm:text-left">
+            <p>
+              © {new Date().getFullYear()} {MARCA.nome} · um produto NB Digital
+            </p>
+            <p className="mt-1 flex flex-wrap justify-center gap-x-4 gap-y-1 sm:justify-start">
+              <a href={CONTATO.whatsapp} target="_blank" rel="noopener noreferrer" className="hover:text-marca">
+                WhatsApp {CONTATO.whatsappTexto}
+              </a>
+              <a href={`mailto:${CONTATO.email}`} className="hover:text-marca">
+                {CONTATO.email}
+              </a>
+              <a href={CONTATO.instagram} target="_blank" rel="noopener noreferrer" className="hover:text-marca">
+                Instagram
+              </a>
+            </p>
+          </div>
           <Link href="/login" className="font-medium text-marca hover:underline">
             Já tenho conta
           </Link>
