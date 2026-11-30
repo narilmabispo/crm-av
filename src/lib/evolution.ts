@@ -167,10 +167,40 @@ export async function excluirInstancia(instancia: string) {
   await chamar(`/instance/delete/${instancia}`, { method: "DELETE" }).catch(() => undefined);
 }
 
-export async function enviarTexto(instancia: string, jid: string, texto: string) {
+// Mensagem citada numa resposta (o "Responder" do WhatsApp).
+export type Citada = { waId: string; deMim: boolean; texto: string };
+
+export async function enviarTexto(instancia: string, jid: string, texto: string, citada?: Citada) {
   return chamar<Enviada>(`/message/sendText/${instancia}`, {
     method: "POST",
-    body: JSON.stringify({ number: destino(jid), text: texto }),
+    body: JSON.stringify({
+      number: destino(jid),
+      text: texto,
+      ...(citada
+        ? {
+            quoted: {
+              key: { id: citada.waId, remoteJid: jid, fromMe: citada.deMim },
+              message: { conversation: citada.texto },
+            },
+          }
+        : {}),
+    }),
+  });
+}
+
+// Reage a uma mensagem com um emoji (emoji vazio tira a reação).
+export async function reagir(instancia: string, jid: string, msg: { waId: string; deMim: boolean }, emoji: string) {
+  return chamar<Enviada>(`/message/sendReaction/${instancia}`, {
+    method: "POST",
+    body: JSON.stringify({ key: { remoteJid: jid, fromMe: msg.deMim, id: msg.waId }, reaction: emoji }),
+  });
+}
+
+// Apaga para todos uma mensagem enviada pela assistente.
+export async function apagarParaTodos(instancia: string, jid: string, waId: string) {
+  await chamar(`/chat/deleteMessageForEveryone/${instancia}`, {
+    method: "DELETE",
+    body: JSON.stringify({ id: waId, remoteJid: jid, fromMe: true }),
   });
 }
 
