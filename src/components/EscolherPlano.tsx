@@ -16,7 +16,8 @@ type Props = {
   nome: string;
 };
 
-export const precoPlano = (p: PlanoVenda) => (p.preco_centavos > 0 ? `${dinheiro(p.preco_centavos)}/mês` : "Preço a definir");
+// Sem preço cadastrado (0), não mostra nada.
+export const precoPlano = (p: PlanoVenda) => (p.preco_centavos > 0 ? `${dinheiro(p.preco_centavos)}/mês` : "");
 
 // Lista de planos com o botão de pagar pela Kiwify. Usada no Meu perfil e na tela de assinatura vencida.
 export function EscolherPlano({ planos, planoAtual, status, email, nome }: Props) {
@@ -37,7 +38,7 @@ export function EscolherPlano({ planos, planoAtual, status, email, nome }: Props
                 {atual && <span className="text-xs font-semibold text-marca-escura">Seu plano</span>}
               </div>
               <p className="text-gray-600">
-                Até {p.limite_clientes} clientes · {precoPlano(p)}
+                Até {p.limite_clientes} clientes{precoPlano(p) && ` · ${precoPlano(p)}`}
               </p>
               {!(atual && pago) &&
                 (link ? (
