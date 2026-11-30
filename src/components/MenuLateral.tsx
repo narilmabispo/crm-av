@@ -35,7 +35,7 @@ export function MenuLateral({ naoLidas, plano, usados, limite }: Props) {
   return (
     <>
       {/* Barra do topo no celular */}
-      <div className="sticky top-0 z-30 flex items-center justify-between border-b border-violet-100 bg-white/90 px-4 py-3 backdrop-blur lg:hidden">
+      <div className="sticky top-0 z-30 flex items-center justify-between border-b border-violet-100 bg-white px-4 py-3 lg:hidden">
         <Link href="/painel">
           <Logo />
         </Link>
