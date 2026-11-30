@@ -12,7 +12,13 @@ function erroDeConfiguracao(motivo: string) {
 }
 
 export async function updateSession(request: NextRequest) {
-  const faltando = ["NEXT_PUBLIC_SUPABASE_URL", "NEXT_PUBLIC_SUPABASE_ANON_KEY"].filter((v) => !process.env[v]?.trim());
+  // Acesso direto (process.env.NOME) para o Next embutir os valores no build.
+  const faltando = [
+    ["NEXT_PUBLIC_SUPABASE_URL", process.env.NEXT_PUBLIC_SUPABASE_URL],
+    ["NEXT_PUBLIC_SUPABASE_ANON_KEY", process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY],
+  ]
+    .filter(([, valor]) => !valor?.trim())
+    .map(([nome]) => nome);
   if (faltando.length) return erroDeConfiguracao(`falta configurar na Vercel ${faltando.join(" e ")} para este ambiente.`);
   try {
     return await atualizarSessao(request);
