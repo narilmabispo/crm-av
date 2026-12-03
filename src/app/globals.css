@@ -90,3 +90,74 @@ details > summary {
   scrollbar-width: thin;
   scrollbar-color: #3b3d3d transparent;
 }
+
+/* Barra de fitas cruzadas da página de vendas (FitasCruzadas.tsx). Fundo transparente. */
+.fita {
+  position: relative;
+  width: 100%;
+  height: 120px;
+  overflow: hidden;
+}
+.fita__faixa {
+  position: absolute;
+  left: -5%;
+  width: 110%;
+  overflow: hidden;
+  white-space: nowrap;
+  padding: 12px 0;
+}
+.fita__faixa--tras {
+  top: 10px;
+  background-color: var(--color-lavanda);
+  transform: rotate(-2deg);
+}
+.fita__faixa--frente {
+  top: 56px;
+  background-color: var(--color-tinta);
+  transform: rotate(1.5deg);
+  box-shadow: 0 8px 24px rgb(46 16 101 / 0.18);
+}
+.fita__track {
+  display: inline-flex;
+  white-space: nowrap;
+  animation: fita-rolar linear infinite;
+}
+.fita__track--tras {
+  animation-duration: 32s;
+  animation-direction: reverse;
+}
+.fita__track--frente {
+  animation-duration: 24s;
+}
+.fita__faixa span {
+  font-family: var(--font-poppins), var(--font-sans);
+  font-size: 14px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  padding: 0 24px;
+}
+.fita__faixa--tras span {
+  font-weight: 500;
+  color: rgb(46 16 101 / 0.45);
+}
+.fita__faixa--tras span::after {
+  content: "\00B7";
+  margin-left: 24px;
+  color: var(--color-marca);
+}
+.fita__faixa--frente span {
+  font-weight: 700;
+  color: var(--color-creme);
+}
+.fita__faixa--frente span::after {
+  content: "\2726";
+  margin-left: 24px;
+  color: var(--color-laranja);
+}
+@keyframes fita-rolar {
+  from { transform: translateX(-50%); }
+  to { transform: translateX(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fita__track { animation: none; }
+}

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Icone, type NomeIcone } from "@/components/Icone";
 import { Logo, Simbolo } from "@/components/Logo";
 import { Mancha } from "@/components/Mancha";
+import { FitasCruzadas } from "@/components/FitasCruzadas";
 import { MARCA } from "@/lib/marca";
 import { VENDAS } from "@/lib/vendas";
 
@@ -275,8 +276,13 @@ export default function PaginaDeVendas() {
         </div>
       </section>
 
+      {/* Fitas cruzadas */}
+      <div className="mt-14">
+        <FitasCruzadas />
+      </div>
+
       {/* Conheça o ZapDesk */}
-      <section className="mx-auto max-w-3xl px-4 pt-20 text-center sm:px-6">
+      <section className="mx-auto max-w-3xl px-4 pt-14 text-center sm:px-6">
         <span className="inline-block rounded-full bg-laranja/15 px-3 py-1 text-xs font-semibold tracking-wide text-laranja-escura uppercase">
           Conheça o {MARCA.nome}
         </span>
